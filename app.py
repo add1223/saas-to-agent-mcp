@@ -98,3 +98,33 @@ class AgentScheduler:
             return self.tools[tool_name](**params)
         else:
             return f"Unknown tool: {tool_name}"
+
+import gradio as gr
+
+def saas_pipeline(action: str, text: str) -> str:
+    ctrl = SaasController()
+    return ctrl.process(action, text)
+
+def agent_pipeline(text: str) -> str:
+    agent = AgentScheduler(model="qwen3.6:27b")
+    return agent.execute(text)
+
+with gr.Blocks(title="SaaS vs Agent 双轨对比") as demo:
+    gr.Markdown("# 传统 SaaS 巨石架构 vs AI Agent (MCP) 对比")
+    with gr.Row():
+        with gr.Column():
+            gr.Markdown("## SaaS 控制流")
+            action = gr.Dropdown(choices=["uppercase", "reverse", "word_count"], label="选择操作")
+            text_saas = gr.Textbox(label="输入文本")
+            btn_saas = gr.Button("运行 SaaS")
+            out_saas = gr.Textbox(label="SaaS 输出")
+            btn_saas.click(saas_pipeline, inputs=[action, text_saas], outputs=out_saas)
+        with gr.Column():
+            gr.Markdown("## Agent 调度流")
+            text_agent = gr.Textbox(label="用自然语言描述需求")
+            btn_agent = gr.Button("运行 Agent")
+            out_agent = gr.Textbox(label="Agent 输出")
+            btn_agent.click(agent_pipeline, inputs=text_agent, outputs=out_agent)
+
+if __name__ == "__main__":
+    demo.launch(server_name="127.0.0.1", server_port=7860)
